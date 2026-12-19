@@ -5,11 +5,12 @@
   "scripts": {
     "dev": "nuxt dev",
     "build": "nuxt build",
+    "generate:social": "node scripts/generate-social.mjs",
     "preview": "wrangler dev",
     "deploy": "npm run build && wrangler deploy",
     "postinstall": "nuxt prepare",
     "typecheck": "nuxt typecheck",
-    "test": "vitest run tests/github.test.ts tests/locales.test.ts",
+    "test": "vitest run tests/github.test.ts tests/locales.test.ts tests/social.test.ts",
     "test:e2e": "playwright test"
   },
   "engines": {
@@ -28,7 +29,10 @@
   "devDependencies": {
     "@axe-core/playwright": "4.11.0",
     "@playwright/test": "1.66.1",
+    "@resvg/resvg-js": "2.6.2",
     "@types/node": "22.20.8",
+    "gifenc": "1.0.3",
+    "gifuct-js": "2.1.2",
     "typescript": "5.9.3",
     "vitest": "5.1.2",
     "vue-tsc": "3.4.3",

@@ -1,14 +1,42 @@
 <script setup lang="ts">
 import { RELEASES_URL, REPOSITORY_URL, type DownloadId, type GitHubMetadata } from '../../shared/github'
 import { siteLocales } from '../../shared/locales'
+import { SITE_URL, SOCIAL_POSTER_PATH } from '../../shared/site'
 
 const { t, locale, setLocale } = useI18n()
-useHead(() => ({ htmlAttrs: { lang: locale.value, dir: 'ltr' } }))
+const canonicalUrl = computed(() => `${SITE_URL}${locale.value === 'en' ? '/' : `/${locale.value}`}`)
+const posterUrl = `${SITE_URL}${SOCIAL_POSTER_PATH}`
+useHead(() => ({
+  htmlAttrs: { lang: locale.value, dir: 'ltr' },
+  link: [
+    { key: 'canonical', rel: 'canonical' as const, href: canonicalUrl.value },
+    ...siteLocales.map(entry => ({ key: `alternate-${entry.code}`, rel: 'alternate' as const, type: 'text/html', hreflang: entry.code, href: `${SITE_URL}${entry.code === 'en' ? '/' : `/${entry.code}`}` })),
+    { key: 'alternate-default', rel: 'alternate' as const, type: 'text/html', hreflang: 'x-default', href: `${SITE_URL}/` },
+  ],
+  meta: siteLocales.filter(entry => entry.code !== locale.value).map(entry => ({
+    key: `og-locale-${entry.code}`, property: 'og:locale:alternate', content: entry.ogLocale,
+  })),
+}))
 useSeoMeta({
   title: () => t('metaTitle'),
   description: () => t('metaDescription'),
   ogTitle: () => t('metaTitle'),
   ogDescription: () => t('metaDescription'),
+  ogType: 'website',
+  ogSiteName: 'Screen Estate',
+  ogUrl: () => canonicalUrl.value,
+  ogLocale: () => siteLocales.find(entry => entry.code === locale.value)!.ogLocale,
+  ogImage: posterUrl,
+  ogImageSecureUrl: posterUrl,
+  ogImageType: 'image/png',
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  ogImageAlt: () => t('socialImageAlt'),
+  twitterCard: 'summary_large_image',
+  twitterTitle: () => t('metaTitle'),
+  twitterDescription: () => t('metaDescription'),
+  twitterImage: posterUrl,
+  twitterImageAlt: () => t('socialImageAlt'),
 })
 
 async function changeLanguage(event: Event) {
@@ -37,10 +65,12 @@ const buildLabel = computed(() => t(loading.value ? 'buildChecking' : unavailabl
 const availabilityLabel = computed(() => t(loading.value ? 'availabilityChecking' : unavailable.value ? 'availabilityUnknown' : release.value ? 'availabilityMissing' : 'availabilitySoon'))
 
 type DesktopPlatform = 'apple' | 'windows' | 'linux'
+const controlsReady = ref(false)
 const detectedPlatform = ref<DesktopPlatform | 'mobile' | null>(null)
 const selectedPlatform = ref<DesktopPlatform | null>(null)
 
 onMounted(() => {
+  controlsReady.value = true
   const hints = (navigator as Navigator & { userAgentData?: { platform?: string, mobile?: boolean } }).userAgentData
   const agent = navigator.userAgent
   const platform = hints?.platform || navigator.platform
@@ -111,7 +141,7 @@ const steps = computed(() => [1, 2, 3].map(step => ({ title: t(`step${step}Title
         <label class="language-picker" :title="t('language')">
           <AppIcon name="globe" :size="15" /><span aria-hidden="true">{{ locale.toUpperCase() }}</span>
           <span class="sr-only">{{ t('language') }}</span>
-          <select :value="locale" :aria-label="t('language')" @change="changeLanguage">
+          <select :value="locale" :disabled="!controlsReady" :aria-label="t('language')" @change="changeLanguage">
             <option v-for="entry in siteLocales" :key="entry.code" :value="entry.code" :selected="entry.code === locale" :lang="entry.code">{{ entry.name }}</option>
           </select>
         </label>
@@ -147,6 +177,7 @@ const steps = computed(() => [1, 2, 3].map(step => ({ title: t(`step${step}Title
                 v-for="platform in platforms"
                 :key="platform.icon"
                 type="button"
+                :disabled="!controlsReady"
                 :aria-pressed="selectedPlatform === platform.icon"
                 @click="selectedPlatform = platform.icon"
               ><AppIcon :name="platform.icon" :size="16" />{{ platform.name }}</button>

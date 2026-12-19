@@ -60,6 +60,7 @@ h1 em { font-weight: 400; color: #576d48; }
 .hero-platforms { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
 .hero-platforms button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 37px; padding: 8px 13px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #5b6d50; font-size: 11px; cursor: pointer; transition: background .2s, border-color .2s; }
 .hero-platforms button:hover { background: #f0f2e9; }
+.hero-platforms button:disabled { cursor: wait; }
 .hero-platforms button[aria-pressed="true"] { background: #edf1e5; border-color: #d3ddc7; color: var(--forest); }
 .hero-download-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .hero-download-actions.is-single { grid-template-columns: 1fr; }

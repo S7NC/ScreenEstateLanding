@@ -3,6 +3,7 @@ import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { RELEASES_URL, type GitHubMetadata } from '../../shared/github'
 import { siteLocales } from '../../shared/locales'
+import { SITE_URL, SOCIAL_POSTER_PATH } from '../../shared/site'
 
 type Locale = typeof siteLocales[number]['code']
 const messages = Object.fromEntries(siteLocales.map(({ code }) => [
@@ -33,6 +34,43 @@ async function expectLocale(page: Page, code: Locale) {
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', text.metaTitle!)
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', text.metaDescription!)
   await expect(page.getByRole('combobox', { name: text.language, exact: true })).toHaveValue(code)
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(1)
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${SITE_URL}${code === 'en' ? '/' : `/${code}`}`)
+  for (const [property, value] of Object.entries({
+    'og:url': `${SITE_URL}${code === 'en' ? '/' : `/${code}`}`,
+    'og:type': 'website',
+    'og:site_name': 'Screen Estate',
+    'og:locale': siteLocales.find(entry => entry.code === code)!.ogLocale,
+    'og:image': `${SITE_URL}${SOCIAL_POSTER_PATH}`,
+    'og:image:secure_url': `${SITE_URL}${SOCIAL_POSTER_PATH}`,
+    'og:image:type': 'image/png',
+    'og:image:width': '1200',
+    'og:image:height': '630',
+    'og:image:alt': text.socialImageAlt!,
+  })) {
+    const tag = page.locator(`meta[property="${property}"]`)
+    await expect(tag).toHaveCount(1)
+    await expect(tag).toHaveAttribute('content', value)
+  }
+  for (const [name, value] of Object.entries({
+    'twitter:card': 'summary_large_image',
+    'twitter:title': text.metaTitle!,
+    'twitter:description': text.metaDescription!,
+    'twitter:image': `${SITE_URL}${SOCIAL_POSTER_PATH}`,
+    'twitter:image:alt': text.socialImageAlt!,
+  })) {
+    const tag = page.locator(`meta[name="${name}"]`)
+    await expect(tag).toHaveCount(1)
+    await expect(tag).toHaveAttribute('content', value)
+  }
+  expect(await page.locator('link[rel="alternate"][hreflang]').evaluateAll(links => links.map(link => ({
+    language: link.getAttribute('hreflang'), url: link.getAttribute('href'),
+  })))).toEqual([
+    ...siteLocales.map(entry => ({ language: entry.code, url: `${SITE_URL}${entry.code === 'en' ? '/' : `/${entry.code}`}` })),
+    { language: 'x-default', url: `${SITE_URL}/` },
+  ])
+  expect(await page.locator('meta[property="og:locale:alternate"]').evaluateAll(tags => tags.map(tag => tag.getAttribute('content'))))
+    .toEqual(siteLocales.filter(entry => entry.code !== code).map(entry => entry.ogLocale))
 }
 
 test.beforeEach(async ({ page }) => {
@@ -154,6 +192,11 @@ test('switching language preserves a manually chosen desktop platform', async ({
   await page.locator('label.language-picker select').selectOption('en')
   await expectLocale(page, 'en')
   await expect(page.locator('.hero-platforms').getByRole('button', { name: 'macOS', exact: true })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('social and canonical URLs exclude tracking queries and page fragments', async ({ page }) => {
+  await page.goto('/nl?utm_source=share#how-it-works')
+  await expectLocale(page, 'nl')
 })
 
 test.describe('localized server-rendered HTML', () => {

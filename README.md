@@ -46,6 +46,31 @@ The interface distinguishes an unreleased app, a missing platform build, and a G
 
 GitHub's public API works without a token but has rate limits. For a public deployment, a dedicated read-only GitHub token is recommended if requests are being limited. Add it as the **server-only** Cloudflare secret `NUXT_GITHUB_TOKEN`; never add it to public runtime config or source control. Locally it can be set in an ignored `.env` file. Wrangler preview uses an ignored `.dev.vars` file, as described in Cloudflare's environment-variable documentation.
 
+## Social Previews
+
+The production origin is `https://screenestate.com`, defined in `shared/site.ts` and used as Nuxt I18n's base URL. Each localized page emits an absolute canonical and `og:url`, all 24 language alternates plus `x-default`, Open Graph locale tags, and localized Open Graph/X titles, descriptions, and image alt text. Canonical URLs omit tracking queries and fragments. All tags are in the initial prerendered HTML, without requiring JavaScript or a GitHub API response.
+
+Two language-neutral, versioned assets are included:
+
+| Asset | Purpose |
+| --- | --- |
+| `/social/screen-estate-v1.png` | Primary Open Graph image and X `summary_large_image` poster; 1200 x 630, about 316 KB. |
+| `/social/screen-estate-v1.gif` | Directly shareable animation for compatible clients; 1200 x 630, 60 frames, six-second infinite loop, about 804 KB. |
+
+The card uses the original logo, wordmark, domain, architectural property illustration, approval seal, and open-network constellation. It contains no language-specific marketing text, changing version numbers, or star counts. The PNG is the animation's complete first frame before GIF palette reduction. Quiet holds make the loop seamless.
+
+**Animation cannot be forced in link previews.** X cards are static; WhatsApp/Signal and Nostr clients control their own rendering. The PNG is intentionally the default so unsupported GIF playback does not break the thumbnail. Share the GIF asset URL directly where animated image sharing is supported. Adding a GIF as `og:video` or inventing a social account handle would not improve compatibility.
+
+To regenerate the checked-in assets offline:
+
+```sh
+npm run generate:social
+```
+
+The generator uses the bundled, licensed Manrope fonts, `@resvg/resvg-js`, and `gifenc`; no system fonts, ffmpeg, image service, or network access is required. Font sources and the OFL license are in `scripts/social/`. Asset generation is a development step, not part of Cloudflare's build or request handling. Tests independently decode the GIF to check motion and the loop seam.
+
+When changing artwork, increment the asset filename version and update `shared/site.ts`, the generator outputs, and the documentation. Redeploy after changing metadata or assets. Platforms cache their own previews separately from Cloudflare; existing shared messages may keep the old card, and a Cloudflare cache purge does not invalidate those third-party caches. Verify the deployed HTML and image URLs before checking a newly shared link in the target app.
+
 ## Cloudflare
 
 ```sh

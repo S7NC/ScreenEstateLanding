@@ -9,6 +9,8 @@ describe('EU language coverage', () => {
   it('covers all 24 official EU languages with unique codes', () => {
     expect(siteLocales.map(locale => locale.code).sort()).toEqual('bg cs da de el en es et fi fr ga hr hu it lt lv mt nl pl pt ro sk sl sv'.split(' '))
     expect(Object.keys(messages)).toHaveLength(24)
+    expect(new Set(siteLocales.map(locale => locale.ogLocale)).size).toBe(24)
+    for (const locale of siteLocales) expect(locale.ogLocale).toMatch(/^[a-z]{2}_[A-Z]{2}$/)
   })
 
   it.each(siteLocales)('$code contains every translated message and preserves interpolation', ({ code }) => {
