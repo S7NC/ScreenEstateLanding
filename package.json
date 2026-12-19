@@ -1,0 +1,37 @@
+{
+  "name": "screen-estate-landing",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
+    "postinstall": "nuxt prepare",
+    "typecheck": "nuxt typecheck",
+    "test": "vitest run tests/github.test.ts tests/locales.test.ts",
+    "test:e2e": "playwright test"
+  },
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "overrides": {
+    "tar": "8.1.10",
+    "minimatch": "11.0.18"
+  },
+  "dependencies": {
+    "@nuxtjs/i18n": "10.8.0",
+    "nuxt": "4.7.1",
+    "unstorage": "1.17.6",
+    "vue": "3.5.48"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.11.0",
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
+    "vue-tsc": "3.4.3",
+    "wrangler": "4.176.0"
+  }
+}
