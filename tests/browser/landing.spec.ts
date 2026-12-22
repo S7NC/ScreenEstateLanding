@@ -56,7 +56,7 @@ test('shows a playable hero video beside the copy on desktop and below it on mob
   await page.goto('/')
   const video = page.locator('.hero-video')
   await expect(video).toBeVisible()
-  await expect(video).toHaveAttribute('src', '/FINAL-EXPORT-PROMO-VIDEO.mp4')
+  await expect(video).toHaveAttribute('src', '/Promo-Eng.mp4')
   const play = page.getByRole('button', { name: 'Watch the walkthrough' })
   await expect(play).toBeVisible()
   await expect(video).toHaveAttribute('poster', '/hero-video-poster.jpg')
@@ -78,6 +78,58 @@ test('shows a playable hero video beside the copy on desktop and below it on mob
   expect(player).not.toBeNull()
   if (page.viewportSize()!.width > 780) expect(player!.x).toBeGreaterThan(copy!.x + copy!.width)
   else expect(player!.y).toBeGreaterThan(copy!.y + copy!.height)
+})
+
+for (const [locale, source] of [
+  ['en', '/Promo-Eng.mp4'],
+  ['de', '/Promo-De.mp4'],
+  ['fr', '/Promo-Fr.mp4'],
+  ['nl', '/Promo-Nl.mp4'],
+] as const) {
+  test(`${locale}: the hero video plays and stays below the asset size limit`, async ({ page, request }) => {
+    const asset = await request.get(source)
+    expect(asset.ok()).toBe(true)
+    const size = (await asset.body()).length
+    expect(size).toBeGreaterThan(0)
+    expect(size).toBeLessThan(25_000_000)
+    await page.route('**/api/github', route => route.fulfill({ json: published }))
+    await page.goto(locale === 'en' ? '/' : `/${locale}`)
+    const video = page.locator('.hero-video')
+    await expect(video).toHaveAttribute('src', source)
+    await page.locator('.hero-video-play').click()
+    await expect(video).toHaveJSProperty('controls', true)
+    await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0)
+    await expect(video).toHaveJSProperty('videoWidth', 1920)
+    await expect(video).toHaveJSProperty('videoHeight', 1080)
+    await video.evaluate((element: HTMLVideoElement) => element.pause())
+  })
+}
+
+test('switching languages stops playback and restores the correct video preview', async ({ page }) => {
+  await page.route('**/api/github', route => route.fulfill({ json: published }))
+  await page.goto('/')
+  for (const [locale, source] of [
+    ['de', '/Promo-De.mp4'],
+    ['fr', '/Promo-Fr.mp4'],
+    ['nl', '/Promo-Nl.mp4'],
+    ['es', '/Promo-Eng.mp4'],
+    ['it', '/Promo-Eng.mp4'],
+    ['en', '/Promo-Eng.mp4'],
+  ] as const) {
+    const video = page.locator('.hero-video')
+    await page.locator('.hero-video-play').click()
+    await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0)
+    const previousVideo = await video.elementHandle()
+    await page.locator('.language-picker select').selectOption(locale)
+    await expect(page.locator('html')).toHaveAttribute('lang', locale)
+    await expect(video).toHaveAttribute('src', source)
+    expect(await previousVideo!.evaluate((element: HTMLVideoElement) => element.paused)).toBe(true)
+    await previousVideo!.dispose()
+    await expect(page.locator('.hero-video-play')).toBeVisible()
+    await expect(video).toHaveJSProperty('controls', false)
+    await expect(video).toHaveJSProperty('paused', true)
+    await expect(video).toHaveJSProperty('currentTime', 0)
+  }
 })
 
 test('keeps the preview usable if video playback fails', async ({ page }) => {

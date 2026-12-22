@@ -29,6 +29,10 @@ async function expectLocale(page: Page, code: Locale) {
   await expect(page.locator('html')).toHaveAttribute('lang', code)
   await expect(page.locator('h1')).toHaveText(`${text.heroFirst}${text.heroSecond}`)
   await expect(page.locator('.hero-description')).toHaveText(text.heroDescription!)
+  const localizedVideos: Partial<Record<Locale, string>> = {
+    de: '/Promo-De.mp4', fr: '/Promo-Fr.mp4', nl: '/Promo-Nl.mp4',
+  }
+  await expect(page.locator('.hero-video')).toHaveAttribute('src', localizedVideos[code] ?? '/Promo-Eng.mp4')
   await expect(page).toHaveTitle(text.metaTitle!)
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', text.metaDescription!)
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', text.metaTitle!)

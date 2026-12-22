@@ -126,15 +126,29 @@ const heroPlatformLabel = computed(() => {
 const steps = computed(() => [1, 2, 3].map(step => ({ title: t(`step${step}Title`), body: t(`step${step}Body`) })))
 const heroVideo = ref<HTMLVideoElement | null>(null)
 const heroVideoStarted = ref(false)
+const localizedHeroVideos: Partial<Record<typeof locale.value, string>> = {
+  de: '/Promo-De.mp4',
+  fr: '/Promo-Fr.mp4',
+  nl: '/Promo-Nl.mp4',
+}
+const heroVideoSource = computed(() => localizedHeroVideos[locale.value] ?? '/Promo-Eng.mp4')
+
+watch(locale, () => {
+  heroVideo.value?.pause()
+  heroVideoStarted.value = false
+})
+
+onBeforeUnmount(() => heroVideo.value?.pause())
 
 async function playHeroVideo() {
-  if (!heroVideo.value) return
+  const video = heroVideo.value
+  if (!video) return
   heroVideoStarted.value = true
   try {
-    await heroVideo.value.play()
-    heroVideo.value.focus()
+    await video.play()
+    if (heroVideo.value === video) video.focus()
   } catch {
-    heroVideoStarted.value = false
+    if (heroVideo.value === video) heroVideoStarted.value = false
   }
 }
 </script>
@@ -241,9 +255,10 @@ async function playHeroVideo() {
             </div>
             <div class="hero-video-stage">
               <video
+                :key="locale"
                 ref="heroVideo"
                 class="hero-video"
-                src="/FINAL-EXPORT-PROMO-VIDEO.mp4"
+                :src="heroVideoSource"
                 poster="/hero-video-poster.jpg"
                 aria-label="Screen Estate"
                 :controls="heroVideoStarted || !controlsReady"
