@@ -218,33 +218,15 @@ const steps = computed(() => [1, 2, 3].map(step => ({ title: t(`step${step}Title
           </div>
         </div>
 
-        <div class="hero-visual" aria-hidden="true">
-          <div class="visual-tag"><span class="status-dot" /> {{ t('artTag') }}</div>
-          <div class="property-sheet">
-            <div class="sheet-top"><span>SCREEN ESTATE</span><span>{{ t('artNotes') }}</span></div>
-            <div class="house-drawing">
-              <svg viewBox="0 0 400 330" fill="none">
-                <defs>
-                  <pattern id="hatch" width="6" height="6" patternTransform="rotate(35)" patternUnits="userSpaceOnUse">
-                    <path d="M0 0v6" stroke="currentColor" stroke-width=".6" opacity=".15" />
-                  </pattern>
-                </defs>
-                <path d="M94 259V134l106-77 106 77v125H94Z" fill="url(#hatch)" />
-                <g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M60 259h280M94 259V134l106-77 106 77v125M71 151 200 57l129 94" />
-                  <path d="M174 259v-77h52v77M120 148h35v38h-35zM245 148h35v38h-35zM120 209h35v31h-35zM245 209h35v31h-35z" />
-                  <path d="M137.5 148v38m-17.5-19h35m107.5-19v38M245 167h35M199 182v77M184 222h3m26 0h3" stroke-width="1" />
-                  <path d="M250 93V65h26v47M104 266h192M116 274h168" />
-                  <path d="M200 25v12M333 80l-11 8M67 80l11 8" stroke="#bb6148" />
-                </g>
-                <path d="M52 287h296M52 283v8m296-8v8M67 128v131M63 128h8m-8 131h8" stroke="currentColor" stroke-width=".6" opacity=".35" />
-                <text x="200" y="306" text-anchor="middle" fill="currentColor" font-family="monospace" font-size="7" textLength="270" lengthAdjust="spacingAndGlyphs" opacity=".65">{{ t('signature') }}</text>
-              </svg>
-            </div>
-            <div class="sheet-bottom"><span>{{ t('artWebsite') }}</span><span class="sheet-connector" /><span>{{ t('artNetwork') }} <AppIcon name="external" :size="10" /></span></div>
-          </div>
-          <div class="signature-note"><span class="check-circle"><AppIcon name="check" :size="16" /></span><div>{{ t('artReviewed') }}<span>{{ t('artApproval') }}</span></div></div>
-          <span class="visual-caption">{{ t('artCaption') }}</span>
+        <div class="hero-visual">
+          <video
+            class="hero-video"
+            src="/FINAL-EXPORT-PROMO-VIDEO.mp4"
+            aria-label="Screen Estate"
+            controls
+            playsinline
+            preload="metadata"
+          />
         </div>
       </section>
 

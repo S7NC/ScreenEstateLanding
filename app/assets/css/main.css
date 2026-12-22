@@ -81,24 +81,9 @@ h1 em { font-weight: 400; color: #576d48; }
 .source-link { display: inline-flex; align-items: center; gap: 7px; padding-block: 6px; border-bottom: 1px solid #bdc5b5; font-size: 11px; color: #596c4d; }
 .source-link:hover { border-color: var(--accent); color: var(--accent); }
 
-.hero-visual { position: relative; padding: 23px 15px 40px 10px; margin-top: 1px; }
-.visual-tag { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 24px; font-size: 8px; letter-spacing: 1.7px; color: #64735e; text-align: center; }
+.hero-visual { padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: #f1f3ea; box-shadow: 0 16px 40px #173b3b0d; }
+.hero-video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 4px; background: var(--forest); }
 .status-dot { display: inline-block; width: 5px; height: 5px; flex-shrink: 0; border-radius: 50%; background: var(--accent); }
-.visual-tag .status-dot { background: #8b9d76; }
-.property-sheet { border: 1px solid #dbe1cf; background: #f1f3ea; padding: 21px 24px 18px; transform: rotate(2deg); color: #61744e; box-shadow: 5px 7px 0 -1px var(--paper), 5px 7px 0 0 #e4e6dc; }
-.sheet-top, .sheet-bottom { display: flex; justify-content: space-between; align-items: center; gap: 13px; font-size: 7px; letter-spacing: 1.4px; color: #5f704f; }
-.sheet-top { border-bottom: 1px solid #d9e0cc; padding-bottom: 16px; }
-.sheet-top > span:first-child { font-weight: 650; }
-.sheet-top > span:last-child { font-size: 6px; letter-spacing: 1.3px; }
-.house-drawing { padding: 5px 7px 0; }
-.house-drawing svg { width: 100%; display: block; }
-.sheet-bottom { border-top: 1px solid #d9e0cc; padding-top: 16px; font-size: 6px; letter-spacing: 1.3px; }
-.sheet-bottom > span:last-child { display: flex; align-items: center; gap: 5px; }
-.sheet-connector { height: 1px; flex: 1; background: #d0dac1; }
-.signature-note { position: absolute; left: -12px; bottom: 40px; display: flex; align-items: center; gap: 11px; max-width: 95%; padding: 16px 21px 16px 16px; background: #fafaf7; box-shadow: 0 5px 20px #173b3b08; border: 1px solid #e0e4d7; transform: rotate(-3deg); font-family: var(--serif); font-size: 18px; color: #4b6140; }
-.check-circle { width: 31px; height: 31px; border: 1px solid #d5c1a8; border-radius: 50%; display: grid; place-items: center; color: var(--accent); }
-.signature-note > div > span { display: block; margin-top: 4px; font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif; font-size: 8px; color: #64735e; letter-spacing: .3px; }
-.visual-caption { display: block; margin-top: 29px; text-align: right; padding-right: 7px; color: #64735e; font-size: 9px; }
 
 .process { border-top: 1px solid var(--line); padding-block: 36px 64px; }
 .process-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 25px; }
@@ -161,14 +146,6 @@ h1 em { font-weight: 400; color: #576d48; }
   .hero-download { padding-inline: 12px; gap: 8px; }
   .hero-download strong { font-size: 11px; }
   .button { padding-inline: 16px; gap: 18px; }
-  .hero-visual { padding-right: 0; }
-  .sheet-top { letter-spacing: 1px; }
-  .sheet-top > span:last-child { letter-spacing: .6px; }
-  .property-sheet { padding-inline: 19px; }
-  .house-drawing { padding-inline: 0; }
-  .sheet-bottom { letter-spacing: .6px; gap: 8px; }
-  .signature-note { bottom: 34px; padding: 13px; font-size: 16px; }
-  .visual-caption { font-size: 8px; }
   .steps { gap: 25px; }
   .steps li { gap: 11px; }
   .download-card { padding: 23px 20px 19px; }
@@ -186,13 +163,7 @@ h1 em { font-weight: 400; color: #576d48; }
   .hero-copy { grid-column: 1 / -1; }
   h1 { font-size: 77px; }
   .hero-description { max-width: 460px; }
-  .hero-visual { grid-column: 1 / -1; width: min(420px, 85%); justify-self: end; padding-top: 7px; margin: 0 9px 0 0; }
-  .visual-tag { margin-bottom: 20px; }
-  .property-sheet { padding-inline: 24px; }
-  .house-drawing { padding-inline: 10px; }
-  .signature-note { left: -27px; padding: 14px 17px; bottom: 39px; font-size: 18px; }
-  .sheet-top, .sheet-bottom { letter-spacing: 1.1px; }
-  .visual-caption { font-size: 9px; }
+  .hero-visual { grid-column: 1 / -1; width: 100%; }
   .process { padding-block: 29px 45px; }
   .process-heading > p { max-width: 130px; font-size: 10px; line-height: 1.7; }
   .steps { gap: 19px; margin-top: 26px; }
@@ -246,16 +217,6 @@ h1 em { font-weight: 400; color: #576d48; }
   .button { font-size: 11px; min-height: 47px; padding-inline: 15px; gap: 14px; }
   .source-link { font-size: 10px; gap: 5px; }
   .source-link svg { width: 12px; }
-  .hero-visual { margin: 8px 8px 0 0; width: 91%; padding: 10px 0 32px; }
-  .visual-tag { font-size: 6px; letter-spacing: 1.3px; margin-bottom: 17px; }
-  .property-sheet { padding: 17px 19px 16px; }
-  .sheet-top { font-size: 6px; padding-bottom: 12px; letter-spacing: .8px; }
-  .sheet-top > span:last-child { font-size: 5px; }
-  .sheet-bottom { font-size: 5px; padding-top: 12px; letter-spacing: .6px; }
-  .signature-note { left: -14px; bottom: 36px; font-size: 16px; padding: 12px 14px; gap: 9px; }
-  .signature-note > div > span { font-size: 7px; }
-  .check-circle { width: 27px; height: 27px; }
-  .visual-caption { margin-top: 25px; font-size: 8px; }
   .process-heading { display: block; }
   .process-heading h2 { font-size: 24px; }
   .process-heading > p { margin-top: 12px; max-width: none; padding: 0; }
