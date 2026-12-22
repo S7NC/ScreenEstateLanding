@@ -51,20 +51,25 @@ test('presents the real brand, coming-soon downloads, and zero stars accessibly'
   await page.screenshot({ path: testInfo.outputPath('landing.png'), fullPage: true })
 })
 
-test('shows a playable hero video beside the copy on desktop and below it on mobile', async ({ page }) => {
+test('shows a playable hero video beside the copy on desktop and below it on mobile', async ({ page }, testInfo) => {
   await page.route('**/api/github', route => route.fulfill({ json: published }))
   await page.goto('/')
   const video = page.locator('.hero-video')
   await expect(video).toBeVisible()
   await expect(video).toHaveAttribute('src', '/FINAL-EXPORT-PROMO-VIDEO.mp4')
-  await expect(video).toHaveJSProperty('controls', true)
+  const play = page.getByRole('button', { name: 'Watch the walkthrough' })
+  await expect(play).toBeVisible()
+  await expect(video).toHaveAttribute('poster', '/hero-video-poster.jpg')
+  await expect(video).toHaveJSProperty('controls', false)
   await expect(video).toHaveJSProperty('playsInline', true)
   await expect(video).toHaveJSProperty('autoplay', false)
-  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.videoWidth)).toBeGreaterThan(0)
-  await video.evaluate(async (element: HTMLVideoElement) => {
-    element.muted = true
-    await element.play()
-  })
+  await expect(video).toHaveJSProperty('preload', 'none')
+  await page.screenshot({ path: testInfo.outputPath('video-preview.png'), fullPage: true })
+  await play.focus()
+  await page.keyboard.press('Enter')
+  await expect(play).toHaveCount(0)
+  await expect(video).toHaveJSProperty('controls', true)
+  await expect(video).toBeFocused()
   await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0)
   await video.evaluate((element: HTMLVideoElement) => element.pause())
   const copy = await page.locator('.hero-copy').boundingBox()
@@ -73,6 +78,18 @@ test('shows a playable hero video beside the copy on desktop and below it on mob
   expect(player).not.toBeNull()
   if (page.viewportSize()!.width > 780) expect(player!.x).toBeGreaterThan(copy!.x + copy!.width)
   else expect(player!.y).toBeGreaterThan(copy!.y + copy!.height)
+})
+
+test('keeps the preview usable if video playback fails', async ({ page }) => {
+  await page.route('**/api/github', route => route.fulfill({ json: published }))
+  await page.goto('/')
+  await page.locator('.hero-video').evaluate((element: HTMLVideoElement) => {
+    element.play = () => Promise.reject(new Error('Playback unavailable'))
+  })
+  const play = page.getByRole('button', { name: 'Watch the walkthrough' })
+  await play.click()
+  await expect(play).toBeVisible()
+  await expect(page.locator('.hero-video')).toHaveJSProperty('controls', false)
 })
 
 test('automatically displays the current version and all five direct downloads', async ({ page }, testInfo) => {

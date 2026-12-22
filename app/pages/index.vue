@@ -124,6 +124,19 @@ const heroPlatformLabel = computed(() => {
 })
 
 const steps = computed(() => [1, 2, 3].map(step => ({ title: t(`step${step}Title`), body: t(`step${step}Body`) })))
+const heroVideo = ref<HTMLVideoElement | null>(null)
+const heroVideoStarted = ref(false)
+
+async function playHeroVideo() {
+  if (!heroVideo.value) return
+  heroVideoStarted.value = true
+  try {
+    await heroVideo.value.play()
+    heroVideo.value.focus()
+  } catch {
+    heroVideoStarted.value = false
+  }
+}
 </script>
 
 <template>
@@ -219,14 +232,39 @@ const steps = computed(() => [1, 2, 3].map(step => ({ title: t(`step${step}Title
         </div>
 
         <div class="hero-visual">
-          <video
-            class="hero-video"
-            src="/FINAL-EXPORT-PROMO-VIDEO.mp4"
-            aria-label="Screen Estate"
-            controls
-            playsinline
-            preload="metadata"
-          />
+          <p class="hero-video-eyebrow"><span class="tiny-line" />{{ t('artTag') }}</p>
+          <div class="hero-video-frame">
+            <div class="hero-video-bar" aria-hidden="true">
+              <img src="/logo.svg" alt="" width="19" height="19">
+              <span>screenestate<span class="wordmark-dot">.</span></span>
+              <span class="hero-window-dots"><span /><span /><span /></span>
+            </div>
+            <div class="hero-video-stage">
+              <video
+                ref="heroVideo"
+                class="hero-video"
+                src="/FINAL-EXPORT-PROMO-VIDEO.mp4"
+                poster="/hero-video-poster.jpg"
+                aria-label="Screen Estate"
+                :controls="heroVideoStarted || !controlsReady"
+                :tabindex="controlsReady && !heroVideoStarted ? -1 : 0"
+                playsinline
+                preload="none"
+                @play="heroVideoStarted = true"
+              />
+              <button
+                v-if="controlsReady && !heroVideoStarted"
+                class="hero-video-play"
+                type="button"
+                :aria-label="t('watchDemo')"
+                @click="playHeroVideo"
+              >
+                <span class="hero-play-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="m9 5 11 7-11 7V5Z" /></svg></span>
+                <span class="hero-play-caption"><span>{{ t('watchDemo') }}</span><span class="hero-video-duration" aria-hidden="true">2:19</span></span>
+              </button>
+            </div>
+          </div>
+          <p class="hero-video-caption">{{ t('artCaption') }}</p>
         </div>
       </section>
 
